@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test('Verify Focus Filter Menu Toggles Successfully', async ({ page }) => {
+test('Verify Focus Filter Menu Successfully', async ({ page }) => {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   
   const cookieAcceptButton = page.locator('button').filter({ hasText: /^Allow all$/i }).first();

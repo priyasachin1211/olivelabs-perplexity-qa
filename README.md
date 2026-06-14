@@ -9,43 +9,53 @@ This repository contains a comprehensive test strategy, automated end-to-end reg
 Follow these sequential steps to install dependencies, download target browser binaries, and execute the automated regression test suites locally:
 
 ## 1. Install Project Dependencies
+
 Initialize node package configurations and mount the Playwright automation framework core dependencies:
+
 ```bash
 npm install
+```
 
-### 2. Install Playwright Test Browsers
+## 2. Install Playwright Test Browsers
 
+```bash
 npx playwright install
+```
 
-### 3. Run the E2E Automated Suite
+## 3. Run the E2E Automated Suite
 
-npx playwright test --headed
+```bash
+npx playwright test
+```
 
-# 2. Repository Contents & Structure
+---
 
- qa-strategy.md — Purpose, Scope, Objectives, Test approach, Roles and responsibilities, Test Environemnt, Entry and exit criteria, Tools, reporting , Assumptions.
+# 📁 Repository Contents & Structure
 
-exploratory-testing.md — Log capturing Defects found during exploratory testing.
+- **qa-strategy.md** — Purpose, scope, objectives, test approach, roles and responsibilities, test environment, entry and exit criteria, tools, reporting, assumptions.
+- **exploratory-testing.md** — Log capturing defects found during exploratory testing.
+- **ai-test-cases.md** — Formal step-by-step test documentation templates.
+- **ai-evaluation-scorecard.md** — A formal, metric-driven evaluation matrix grading response accuracy, citation authoritative mapping, and prompt injection safety barriers.
+- **playwright.config.ts** — Global runner configuration parameters optimized to handle anti-bot browser profiles and environment stability.
 
-ai-test-cases.md — Formal step-by-step test documentation templates.
-
-ai-evaluation-scorecard.md — A formal, metric-driven evaluation matrix grading response accuracy, citation authoritative mapping, and prompt injection safety barriers.
-
-playwright.config.ts — Global runner configuration parameters optimized to handle anti-bot browser profiles and environment stability.
+---
 
 ## 🤖 AI Usage Disclosure
 
-## 1. AI Tools used : Gemini, Claude, Copilot
-Utilized for structural blueprint formatting, template construction, standardizing markdown data tables, and generating boilerplates for regression test configurations.
+### 1. AI Tools Used
+Gemini, Claude, Copilot — utilized for structural blueprint formatting, template construction, standardizing markdown data tables, and generating boilerplates for regression test configurations.
 
-## 2. Areas of AI Assistance:
-* Creating Template code for the automation suites
-* Generating Test cases, strategy document, tabular formatting for exploratory testing findings.
-* Test Data generation.
+### 2. Areas of AI Assistance
+- Creating template code for the automation suites
+- Generating test cases, strategy document, and tabular formatting for exploratory testing findings
+- Test data generation
+
+---
 
 ## 📋 Manual Verifications
-1. Exploratory testing was done manually
-2. Defects Detection and capturing
-3. Link health validation - Every hyperlink routing to external documentation and live Google Sheets defect assets was manually validated inside an open browser to guarantee access rights.
-4. Text Refinement: AI-generated placeholder paragraphs were manually parsed, audited for factual consistency, and refactored to align strictly with the specific requirements of the assignment brief.
+
+1. Exploratory testing was done manually.
+2. Defects detection and capturing.
+3. Link health validation — every hyperlink routing to external documentation and live Google Sheets defect assets was manually validated inside an open browser to guarantee access rights.
+4. Text refinement — AI-generated placeholder paragraphs were manually parsed, audited for factual consistency, and refactored to align strictly with the specific requirements of the assignment brief.
 5. Business requirements were manually inputted to the AI tools to generate test cases and test data.

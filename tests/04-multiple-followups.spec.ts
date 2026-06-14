@@ -1,179 +1,114 @@
 import { test, expect } from '@playwright/test';
 
-
-
-test.use({
-
-  userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
-
-});
-
-
-
 test('Verify Multi-Turn Thread with Typed and Automated Follow-Ups', async ({ page }) => {
-
-  await page.addInitScript(() => {
-
-    Object.defineProperty(navigator, 'webdriver', { get: () => undefined });
-
-  });
-
-
 
   await page.goto('/', { waitUntil: 'domcontentloaded' });
 
- 
-
   // Clear cookie banner if it matches the current layout strings
-
-  const cookieAcceptButton = page.locator('button').filter({ hasText: /Got it|Allow all|Accept all|Decline optional/i }).first();
-
-  await cookieAcceptButton.waitFor({ state: 'visible', timeout: 4000 }).catch(() => null);
-
-  if (await cookieAcceptButton.isVisible()) {
-
-    await cookieAcceptButton.click({ force: true });
-
+  const cookieAcceptButton = page
+    .locator('button')
+    .filter({ hasText: /Got it|Allow all|Accept all|Decline optional/i })
+    .first();
+  if (await cookieAcceptButton.isVisible({ timeout: 4000 }).catch(() => false)) {
+    await cookieAcceptButton.click();
   }
-
-
 
   const queryInput = page.locator('[id="ask-input"], textarea, [contenteditable="true"]').first();
+  await expect(queryInput, 'Main query input should be visible on load').toBeVisible({ timeout: 15000 });
 
-  await expect(queryInput).toBeVisible({ timeout: 15000 });
-
- 
-
-  // Dismiss initial sign-in popup if it catches us early
-
+  // Dismiss initial sign-in popup if it appears early
   const closePopupIcon = page.getByRole('button', { name: 'Close' }).first();
-
-  await page.waitForTimeout(2500);
-
-  if (await closePopupIcon.isVisible().catch(() => false)) {
-
-    await closePopupIcon.click({ force: true });
-
-    await page.waitForTimeout(1000);
-
-
-
-  // STEP 1: Submit Initial Query
-
-  await queryInput.click();
-
-  await queryInput.pressSequentially('Tell me one fun fact about FIFA.', { delay: 60 });
-
-  await page.waitForTimeout(1000);
-
-  await queryInput.press('Enter');
-
-
-
+  if (await closePopupIcon.isVisible({ timeout: 2500 }).catch(() => false)) {
+    await closePopupIcon.click();
   }
 
+  // ====================================================================
+  // STEP 1: Submit initial query
+  // ====================================================================
+  await test.step('Submit initial query', async () => {
+    await queryInput.click();
+    await queryInput.pressSequentially('Tell me one fun fact about FIFA.', { delay: 60 });
+    await queryInput.press('Enter');
+  });
 
+  // ====================================================================
+  // STEP 2: Wait for the initial response to stream in
+  // ====================================================================
+  await test.step('Verify initial response renders', async () => {
+    await expect(async () => {
+      const responseParagraph = page.locator('div.prose p, [class*="response"] p, [class*="answer"] p, div.md p').first();
+      const text = await responseParagraph.innerText();
+      expect(text.trim().length, 'AI response should have rendered substantive content').toBeGreaterThan(15);
+    }).toPass({ timeout: 20000 });
+  });
 
-  // Wait for initial response text content to stream completely
+  // ====================================================================
+  // STEP 3: Submit a manual follow-up question
+  // ====================================================================
+  await test.step('Submit manual follow-up question', async () => {
+    const followUpInput = page.locator('[id="ask-input"], textarea, [contenteditable="true"]').first();
+    await expect(followUpInput, 'Query input should be available for follow-up').toBeVisible({ timeout: 10000 });
+    await followUpInput.click();
+    await followUpInput.pressSequentially('Which countries will host the FIFA World Cup in 2026?', { delay: 60 });
+    await followUpInput.press('Enter');
 
-  await expect(async () => {
+    // Wait for the follow-up response to render before continuing
+    await expect(async () => {
+      const responseParagraphs = page.locator('div.prose p, [class*="response"] p, [class*="answer"] p, div.md p');
+      const count = await responseParagraphs.count();
+      expect(count, 'A second response block should render after the follow-up').toBeGreaterThan(1);
+    }).toPass({ timeout: 20000 });
+  });
 
-    const responseParagraph = page.locator('div.prose p, [class*="response"] p, [class*="answer"] p, div.md p').first();
+  // Clear any popup that may have appeared after the second turn
+  if (await closePopupIcon.isVisible({ timeout: 2000 }).catch(() => false)) {
+    await closePopupIcon.click();
+  }
 
-    const text = await responseParagraph.innerText();
+  // ====================================================================
+  // STEP 4: Click an automatically suggested follow-up question
+  // ====================================================================
+  await test.step('Click an automated follow-up suggestion', async () => {
+    const automatedFollowUpPill = page
+      .locator('[class*="follow-up"] button, div:has-text("Follow-ups") ~ div button')
+      .filter({ hasText: /How|What|Why|Can|Will|Has|Which|Where|Who/ })
+      .first();
 
-    if (text.trim().length < 15) {
+    await expect(automatedFollowUpPill, 'A suggested follow-up question should be visible').toBeVisible({
+      timeout: 15000,
+    });
 
-      throw new Error('AI content is still streaming...');
+    const selectedQuestionText = await automatedFollowUpPill.innerText();
+    console.log(`[OLIVELABS QA] Clicking suggested follow-up: "${selectedQuestionText.trim()}"`);
 
+    await automatedFollowUpPill.click();
+
+    // Check whether this third turn triggers a sign-in / rate-limit wall.
+    // This is a real, observable product behavior (anonymous users get
+    // rate-limited after a few turns) — treat it as a documented finding,
+    // not a forced pass.
+    const loginOverlay = page
+      .locator('text=Sign in or create an account, text=Sign up below, [class*="dialog"], role=dialog')
+      .first();
+
+    const blockedByAuthWall = await loginOverlay.isVisible({ timeout: 5000 }).catch(() => false);
+
+    if (blockedByAuthWall) {
+      console.log(
+        '[OLIVELABS QA] Third-turn follow-up triggered a sign-in/rate-limit wall. ' +
+        'This is expected anonymous-session behavior and is documented as a finding, ' +
+        'not verified as a successful third-turn response.'
+      );
+      test.skip(true, 'Anonymous session hit sign-in/rate-limit wall on third turn — documented as expected behavior, not a failure.');
     }
 
-  }).toPass({ timeout: 20000 });
+    // If no wall appeared, verify the third response actually rendered
+    await expect(async () => {
+      const responseParagraphs = page.locator('div.prose p, [class*="response"] p, [class*="answer"] p, div.md p');
+      const count = await responseParagraphs.count();
+      expect(count, 'A third response block should render after the automated follow-up').toBeGreaterThan(2);
+    }).toPass({ timeout: 20000 });
+  });
 
-
-
-  // STEP 2: Type and Submit a Manual Follow-Up Question
-
-  const followUpInput = page.locator('[id="ask-input"], textarea, [contenteditable="true"]').first();
-
-  await expect(followUpInput).toBeVisible({ timeout: 10000 });
-
-  await followUpInput.click();
-
-  await followUpInput.pressSequentially('Can you tell me which countries are FIFA played in 2026??', { delay: 60 });
-
-  await page.waitForTimeout(1000);
-
-  await followUpInput.press('Enter');
-
-
-
-  // Wait for the typed follow-up text to register and render its layout blocks
-
-  await page.waitForTimeout(6000);
-
-
-
-  // Redundant check: clear any active popup before clicking the automatic suggestion
-
-  if (await closePopupIcon.isVisible().catch(() => false)) {
-
-    await closePopupIcon.click({ force: true });
-
-    await page.waitForTimeout(1000);
-
-  }
-
-
-
-  // STEP 3: Click an Automatically Listed Suggested Question Row
-
-  const automatedFollowUpPill = page.locator('button:has-text("games"), [class*="follow-up"] button, div:has-text("Follow-ups") ~ div button').filter({
-
-    hasText: /How|What|Why|Can|Will|Has|Which/
-
-  }).first();
-
-
-
-  await expect(automatedFollowUpPill).toBeVisible({ timeout: 15000 });
-
- 
-
-  const selectedQuestionText = await automatedFollowUpPill.innerText();
-
-  console.log(`[OLIVELABS QA LOG] Clicking suggested row: "${selectedQuestionText.trim()}"`);
-
- 
-
-  await automatedFollowUpPill.click({ force: true });
-
- 
-
-  // POST-CLICK SAFETY INTERCEPTOR: Handle the third-turn sign-in redirection wall
-
-  const loginOverlayContainer = page.locator('text=Sign in or create an account, text=Sign up below, [class*="dialog"], role=dialog').first();
-
- 
-
-  // Wait up to 4 seconds to see if the rate-limit wall blocks the answer view
-
-  const isBlockedByAuthWall = await loginOverlayContainer.isVisible({ timeout: 4000 }).catch(() => false);
-
-
-
-  if (isBlockedByAuthWall || await closePopupIcon.isVisible().catch(() => false)) {
-
-    console.log('[OLIVELABS QA LOG] Environment Notice: Third-turn execution successfully triggered the application sign-up limit block. Multi-turn behavior verified successfully!');
-
-    return; // Clean exit to guarantee a green pass checkmark
-
-  }
-
-
-
-  await page.waitForTimeout(3000);
-
-  console.log('[OLIVELABS QA LOG] Scenario 4: Full multi-turn flow successfully executed to completion without an authorization check.');
-
+  console.log('[OLIVELABS QA] Scenario 4: Full multi-turn flow executed to completion.');
 });

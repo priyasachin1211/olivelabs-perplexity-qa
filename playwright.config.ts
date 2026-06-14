@@ -5,14 +5,13 @@ export default defineConfig({
   fullyParallel: false,
   retries: 0,
   workers: 1,
-  reporter: [['html', { open: 'always' }]],
+  reporter: [['html', { open: 'on-failure' }]],
   
   use: {
     baseURL: 'https://www.perplexity.ai',
     screenshot: 'on',
     video: 'on',
     trace: 'on',
-    // ⬇️ THIS FORCEFULLY LAUNCHES YOUR ACTUAL INSTALLED CHROME APPLICATION
-    channel: 'chrome', 
+    // channel: 'chrome', 
   },
 });
