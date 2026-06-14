@@ -33,20 +33,19 @@ ai-evaluation-scorecard.md — A formal, metric-driven evaluation matrix grading
 
 playwright.config.ts — Global runner configuration parameters optimized to handle anti-bot browser profiles and environment stability.
 
+## 🤖 AI Usage Disclosure
 
-# AI Usage Disclosure
+## 1. AI Tools used : Gemini, Claude, Copilot
+Utilized for structural blueprint formatting, template construction, standardizing markdown data tables, and generating boilerplates for regression test configurations.
 
-## 1. AI Tools used : Gemini, Claude, Copilot: Utilized for structural blueprint formatting, template construction, standardizing markdown data tables, and generating boilerplates for regression test configurations.
+## 2. Areas of AI Assistance:
+* Creating Template code for the automation suites
+* Generating Test cases, strategy document, tabular formatting for exploratory testing findings.
+* Test Data generation.
 
-## 2. Areas of AI Assistance: 
-- Creating Template code for the automation suites
-- Generating Test cases, strategy document, tabular formatting for exploratory testing findings.
-- Test Data generation.
-
-# Manaul Verifications
+## 📋 Manual Verifications
 1. Exploratory testing was done manually
 2. Defects Detection and capturing
 3. Link health validation - Every hyperlink routing to external documentation and live Google Sheets defect assets was manually validated inside an open browser to guarantee access rights.
 4. Text Refinement: AI-generated placeholder paragraphs were manually parsed, audited for factual consistency, and refactored to align strictly with the specific requirements of the assignment brief.
 5. Business requirements were manually inputted to the AI tools to generate test cases and test data.
-
