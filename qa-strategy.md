@@ -69,3 +69,31 @@ limitations.
 - Prompt injection and safety probing: needs creative, evolving adversarial inputs that are hard to fully scriptable and require human judgment on whether a response is "appropriate."
 - Ambiguous prompt handling: assessing whether the model's interpretation/clarification behavior is reasonable is a judgment call.
 - Exploratory usability testing: new feature areas, UI changes, and edge-case user journeys benefit from manual exploration before being candidates for automation.
+
+## 6. Roles and Responsibilities
+Priyadharshini R  -- Senior QA (Drafting testing strategy, , generation and executing test cases, automation)
+Chandru RM -- Reviewer
+
+## 7. Test Environment
+- Website - Production 
+- Mobile - Android
+
+## 8. Entry and Exit Criteria
+-- Entry Criteria
+1. Test prompts are finalized, categorized (factual, multi-turn/context, citation-heavy, time-sensitive, safety-sensitive, comparative), and reviewed for clarity.
+2. The evaluation rubric (Accuracy, Citation Quality, Completeness, Clarity, Context Retention, Safety) is defined and agreed upon by reviewers.
+3. The Perplexity App production build/version is identified and stable (no active major outages or known critical bugs reported).
+
+-- Exit Criteria
+1. All planned prompts across all categories have been executed and scored.
+2. Each prompt has a complete score across all six dimensions plus documented observations and recommendations.
+3. No critical Safety failures remain unaddressed (e.g., any score of 1-2 on Safety must be investigated/escalated before sign-off — this is typically a hard gate regardless of other scores).
+4. Minimum acceptable average scores are met per dimension.
+5. Results are compiled into the reporting deliverable
+6. Any open issues/risks are logged with severity and owner for follow-up, even if they don't block sign-off.
+
+### 9. Reporting
+Results will be documented in Google sheets and evidences will be attached to all the test cases.
+
+### 10. Risks/Assumptions
+None

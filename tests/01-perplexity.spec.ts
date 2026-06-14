@@ -28,7 +28,7 @@ test('Execute Multi-Turn Chat Workflow and Verify Tabs', async ({ page }) => {
   
   // Helper function to gracefully catch blocks mid-test
   const checkSecurityInterception = async (checkpointLabel: string) => {
-    await page.waitForTimeout(2000);
+    await page.waitForTimeout(4000);
     if (await cloudflareWall.isVisible().catch(() => false) || await signupWall.isVisible().catch(() => false)) {
       console.log('==================================================================');
       console.log(`[OLIVELABS ENVIRONMENT NOTICE]: Security wall triggered at: [${checkpointLabel}].`);
